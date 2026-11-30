@@ -158,6 +158,8 @@ Response:
 
 `memory.unified: true` on unified-memory hosts (Apple Silicon, NVIDIA GB10 / Grace-Blackwell) — signals to the ranker that RAM pressure = GPU pressure. Per-GPU `gpus[].vram_unified: true` is set on the same hosts; on these the agent back-fills `vram_total_mb` from `memory.total_mb` and `vram_used_mb` from per-process accounting so `vram_used_pct` is a real percentage and `vram_over_*pct` reasons fire normally.
 
+On darwin (v0.3.11+), `memory.used_mb` is Activity Monitor's "Memory Used": app memory (anonymous − purgeable) + wired + compressed, read from `vm_stat`. The file cache is reclaimable and is reported in `cached_mb` (file-backed + purgeable), not as used, so `available_mb` = `total_mb` − `used_mb`. Apple GPUs back-fill `vram_used_mb` from `memory.used_mb`, so before this change a host with a large file cache tripped `vram_over_95pct` while macOS reported it ~97% free.
+
 ### v0.2.3 additions (additive, forward-compat)
 
 - `memory.swap_in_pages_total` / `memory.swap_out_pages_total` — cumulative kernel counters from `/proc/vmstat` (Linux only). Use `rate()` across two scrapes for "pages swapped per second".

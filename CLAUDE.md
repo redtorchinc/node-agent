@@ -181,6 +181,16 @@ key (surfaced by the migrator's missing-top-key detection) and capability
 flag `ray_supported`, which reports whether the *probe ran*: a missing
 block only means "not in a cluster" when that flag is true. Contract:
 docs/api/ray.md.
+**v0.3.11** fixes darwin memory accounting. gopsutil computes
+`Available = free + inactive`, so the file cache (speculative and active
+file-backed pages) counted as used. An Apple Silicon host that had read one
+large model file reported ~96% used, and `vram_over_95pct` (hard) fired because
+the Apple GPU back-fills `vram_used_mb` from `memory.used_mb`, while macOS
+reported ~97% free. darwin now reads `vm_stat` and reports Activity Monitor's
+"Memory Used": app memory (anonymous − purgeable) + wired + compressed.
+`available_mb` = total − used, and `cached_mb` = file-backed + purgeable (it was
+0 on darwin). If a counter is missing it falls back to gopsutil. Other platforms
+are unchanged. No wire or config change.
 **v0.3.10** adds the soft degraded reason `gpu_underclocked` (issue #54). A GB10
 came back from a reboot with its GPU at 611 MHz / 8 W against a 2418 MHz
 applications clock and served at about half speed for 29 h while the agent said

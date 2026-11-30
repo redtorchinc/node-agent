@@ -78,6 +78,12 @@ func Probe(_ context.Context) (Info, error) {
 		SwapUsedPct: round2(s.UsedPercent),
 		Unified:     unified(),
 	}
+	if used, avail, cached, ok := platformUsage(v.Total); ok {
+		i.UsedMB = safecast.BytesToMB(used)
+		i.UsedPct = round2(float64(used) / float64(v.Total) * 100)
+		i.AvailableMB = safecast.BytesToMB(avail)
+		i.CachedMB = safecast.BytesToMB(cached)
+	}
 	if psi := probePSI(); psi != nil {
 		// Linux PSI path: classification + 4 raw gauges.
 		i.Pressure = psi.Classification

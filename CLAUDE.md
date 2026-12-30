@@ -102,6 +102,11 @@ and x86_64 Ubuntu nodes, cross-user, with closed sockets retained in
 GO-2026-5856. The
 remaining sub-poll-interval capture gap is issue #27 (event-driven
 sources — EndpointSecurity / eBPF — deliberately deferred).
+**Toolchain pins moved to go1.26.12 (2026-12-30)** for GO-2026-7052 (ReverseProxy
+trailer CPU), GO-2026-7051 (IDNA CPU) and GO-2026-7049 (HTTPS-proxy HTTP/2 connection pooled
+under the target authority), all net/http, fixed only in go1.26.12; reachable from
+`allocators.Scraper.ScrapeOnce`. The daily `security` job had been red on them since 12-25.
+Same lockstep rule: go.mod `toolchain` + all workflow `go-version` pins.
 **Toolchain pins moved to go1.26.11 (2026-11-19)** for GO-2026-6859 (net/http
 HTTP/1 MaxBytesReader header race, fixed only in go1.26.11; reachable from
 `allocators.Scraper.ScrapeOnce`). The daily `security` job had been red on it since
